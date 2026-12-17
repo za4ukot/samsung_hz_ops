@@ -26,10 +26,10 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 enum class AppDestination(val label: String, val icon: String) {
-    CONTROL("控制", "tune"),
-    RULES("规则", "bolt"),
-    TOOLS("工具", "build"),
-    MORE("更多", "more"),
+    CONTROL("Управление", "tune"),
+    RULES("Правила", "bolt"),
+    TOOLS("Инструменты", "build"),
+    MORE("Ещё", "more"),
 }
 
 data class MainUiState(
@@ -38,7 +38,7 @@ data class MainUiState(
     val decision: RefreshPolicyDecision = RefreshPolicyDecision(
         mode = RefreshMode.ADAPTIVE,
         range = null,
-        reason = "等待设备信息",
+        reason = "Ожидание данных устройства",
     ),
     val psm: PsmState = PsmState(),
     val capabilities: List<CapabilityStatus> = emptyList(),
@@ -135,14 +135,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val range = rangeFor(mode, state.snapshot.supportedModes)
         if (range == null) {
-            showMessage("设备尚未报告可用刷新率")
+            showMessage("Устройство пока не сообщило доступные частоты обновления")
             return
         }
         runOperation {
-            // Persist the requested default only after the complete settings
-            // transaction has committed and read-back verification succeeded.
-            // Otherwise a failed UI tap would silently change later automation.
-            val result = container.refreshRates.applyMode(mode, range, "控制页")
+            val result = container.refreshRates.applyMode(mode, range, "Экран управления")
             if (result is OperationResult.Success) {
                 container.preferences.setDefaultMode(mode)
             }
@@ -153,7 +150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun applyAdaptiveRange(minHz: Float, maxHz: Float) {
         val state = _uiState.value
         val modes = state.snapshot.supportedModes
-        if (modes.isEmpty()) return showMessage("设备尚未报告可用刷新率")
+        if (modes.isEmpty()) return showMessage("Устройство пока не сообщило доступные частоты обновления")
         val min = modes.map { it.refreshRateHz }.minByOrNull { kotlin.math.abs(it - minHz) } ?: minHz
         val max = modes.map { it.refreshRateHz }.minByOrNull { kotlin.math.abs(it - maxHz) } ?: maxHz
         val safeMin = min.coerceAtMost(max)
@@ -161,7 +158,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val result = container.refreshRates.applyMode(
                 RefreshMode.ADAPTIVE,
                 com.xtawa.samsunghzops.core.model.RefreshRange(safeMin, max.coerceAtLeast(safeMin)),
-                "自适应范围",
+                "Адаптивный диапазон",
             )
             if (result is OperationResult.Success) {
                 container.preferences.setDefaultMode(RefreshMode.ADAPTIVE)
@@ -192,12 +189,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             getApplication(),
             Intent(getApplication(), RefreshMonitorService::class.java),
         )
-        showMessage("刷新率监视器已启动")
+        showMessage("Монитор частоты обновления запущен")
     }
 
     fun stopMonitor() {
         getApplication<Application>().stopService(Intent(getApplication(), RefreshMonitorService::class.java))
-        showMessage("刷新率监视器已停止")
+        showMessage("Монитор частоты обновления остановлен")
     }
 
     fun setQuickDoze(enabled: Boolean) = runOperation {
@@ -244,7 +241,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addForegroundProfile() {
         val packageName = container.deviceState.state.value.foregroundPackage
-            ?: return showMessage("请先开启辅助功能并进入要配置的应用")
+            ?: return showMessage("Сначала включите спец. возможности и откройте нужное приложение")
         val profile = AppProfile(
             packageName = packageName,
             appLabel = packageName.substringAfterLast('.'),
@@ -270,7 +267,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val result = try {
                 container.emergencyReset.resetAll()
             } catch (error: Throwable) {
-                OperationResult.Failure("紧急还原失败：${error.message ?: error.javaClass.simpleName}")
+                OperationResult.Failure("Ошибка экстренного сброса: ${error.message ?: error.javaClass.simpleName}")
             }
             update { state ->
                 state.copy(
@@ -279,8 +276,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         is OperationResult.Success -> {
                             val report = result.value
                             buildString {
-                                append("已还原 ${report.restoredSettings} 项系统设置并停止自动化")
-                                if (report.warnings.isNotEmpty()) append("；${report.warnings.first()}")
+                                append("Восстановлено системных настроек: ${report.restoredSettings}, автоматизация остановлена")
+                                if (report.warnings.isNotEmpty()) append("; ${report.warnings.first()}")
                             }
                         }
 
@@ -330,13 +327,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val result = try {
                 block()
             } catch (error: Throwable) {
-                OperationResult.Failure("操作失败：${error.message ?: error.javaClass.simpleName}")
+                OperationResult.Failure("Ошибка операции: ${error.message ?: error.javaClass.simpleName}")
             }
             update { state ->
                 state.copy(
                     busy = false,
                     snackbar = when (result) {
-                        is OperationResult.Success -> result.warnings.firstOrNull() ?: "已应用"
+                        is OperationResult.Success -> result.warnings.firstOrNull() ?: "Применено"
                         is OperationResult.Failure -> result.message
                     },
                 )
