@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Samsung Hz Ops</string>
+    <string name="adaptive_refresh_rate">Adaptive refresh rate</string>
+    <string name="enable_adaptive_refresh_rate">Enable adaptive refresh rate</string>
+    <string name="fixed_60hz">Fixed 60 Hz</string>
+    <string name="fixed_standard_60hz">Fixed standard 60 Hz</string>
+    <string name="max_refresh_rate">Maximum refresh rate</string>
+    <string name="enable_max_refresh_rate">Enable maximum refresh rate</string>
+</resources>
