@@ -111,7 +111,7 @@ fun HzOpsApp(viewModel: MainViewModel) {
         if (state.detailTitle != null && state.detailBody != null) {
             AlertDialog(
                 onDismissRequest = viewModel::closeDetails,
-                confirmButton = { TextButton(onClick = viewModel::closeDetails) { Text("知道了") } },
+                confirmButton = { TextButton(onClick = viewModel::closeDetails) { Text("Понятно") } },
                 title = { Text(state.detailTitle!!) },
                 text = { Text(state.detailBody!!) },
             )
@@ -131,11 +131,11 @@ fun HzOpsApp(viewModel: MainViewModel) {
                     title = { Text("Samsung Hz Ops", fontWeight = FontWeight.SemiBold) },
                     actions = {
                         IconButton(onClick = { expanded = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "更多选项")
+                            Icon(Icons.Default.MoreVert, contentDescription = "Дополнительно")
                         }
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             DropdownMenuItem(
-                                text = { Text("重新读取设备状态") },
+                                text = { Text("Обновить состояние устройства") },
                                 leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
                                 onClick = {
                                     expanded = false
@@ -143,7 +143,7 @@ fun HzOpsApp(viewModel: MainViewModel) {
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("紧急一键还原") },
+                                text = { Text("Экстренный сброс") },
                                 leadingIcon = { Icon(Icons.Default.Restore, contentDescription = null) },
                                 enabled = !state.busy,
                                 onClick = {
@@ -152,15 +152,15 @@ fun HzOpsApp(viewModel: MainViewModel) {
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("查看诊断") },
+                                text = { Text("Диагностика") },
                                 leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
                                 onClick = {
                                     expanded = false
                                     viewModel.showDetails(
-                                        "诊断日志",
+                                        "Журнал диагностики",
                                         state.journal.take(10).joinToString("\n") { record ->
                                             "${if (record.committed) "✓" else "!"} ${record.operation}${record.error?.let { ": $it" } ?: ""}"
-                                        }.ifBlank { "还没有事务记录" },
+                                        }.ifBlank { "Записей транзакций пока нет" },
                                     )
                                 },
                             )
@@ -226,21 +226,21 @@ private fun ControlPage(
             CurrentRateCard(state)
         }
         item {
-            SectionTitle("核心刷新率控制", "模式变更会同时写入系统最低/最高刷新率")
+            SectionTitle("Основное управление частотой", "Смена режима записывает мин./макс. частоту в систему")
             Spacer(Modifier.height(8.dp))
             ModeSelector(state.snapshot.activeMode, viewModel::applyMode)
         }
         item {
             ElevatedCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("自适应范围", style = MaterialTheme.typography.titleMedium)
+                    Text("Адаптивный диапазон", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "仅使用设备真实报告的 Display.Mode；不会猜测不存在的档位。",
+                        "Используются только реальные Display.Mode устройства; несуществующие режимы не подбираются.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     RangeSliderRow(
-                        label = "最低",
+                        label = "Мин",
                         value = minSlider,
                         values = hzValues,
                         enabled = hzValues.isNotEmpty(),
@@ -250,7 +250,7 @@ private fun ControlPage(
                         },
                     )
                     RangeSliderRow(
-                        label = "最高",
+                        label = "Макс",
                         value = maxSlider,
                         values = hzValues,
                         enabled = hzValues.isNotEmpty(),
@@ -265,11 +265,11 @@ private fun ControlPage(
         item {
             FeatureSwitchRow(
                 icon = Icons.Default.BatteryStd,
-                title = "省电模式保持高刷",
-                summary = "PSM 开启时重应用高刷新率；三星 OEM 键值需在目标机 read-back 校准",
+                title = "Сохранять высокую частоту в PSM",
+                summary = "Повторно применять высокую частоту при PSM; OEM-ключи Samsung требуют проверки на устройстве",
                 checked = state.psm.keepHighRefresh,
                 onCheckedChange = viewModel::setKeepHighRefresh,
-                onInfo = { viewModel.showDetails("省电模式保持高刷", "监听 POWER_SAVE_MODE_CHANGED，并通过三星 PSM Global 键在权限可用时重应用策略。映射为反向工程推断，目标固件需验证。") },
+                onInfo = { viewModel.showDetails("Высокая частота в PSM", "Отслеживает POWER_SAVE_MODE_CHANGED и применяет политику через Global-ключи PSM Samsung. Соответствие ключей требует проверки на прошивке.") },
             )
         }
         item {
@@ -283,7 +283,7 @@ private fun ControlPage(
             ) {
                 Icon(Icons.Default.Restore, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("紧急一键还原所有更改")
+                Text("Экстренно сбросить все изменения")
             }
         }
     }
@@ -299,17 +299,17 @@ private fun EmergencyResetDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.Restore, contentDescription = null) },
-        title = { Text("紧急一键还原所有更改") },
+        title = { Text("Экстренно сбросить все изменения") },
         text = {
             Text(
-                "将停止本 App 的自动化和监视器，并把已记录的 $snapshotCount 项系统设置恢复到接管前状态。不会关闭系统省电模式，也不会删除你的应用规则。",
+                "Будут остановлены автоматизация и монитор, а $snapshotCount записанных системных настроек восстановлены до исходного состояния. Режим энергосбережения не отключается, правила приложений не удаляются.",
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) { Text("取消") }
+            TextButton(onClick = onDismiss, enabled = !busy) { Text("Отмена") }
         },
         confirmButton = {
-            Button(onClick = onConfirm, enabled = !busy) { Text("立即还原") }
+            Button(onClick = onConfirm, enabled = !busy) { Text("Сбросить") }
         },
     )
 }
@@ -324,9 +324,9 @@ private fun CurrentRateCard(state: MainUiState) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("当前刷新率", style = MaterialTheme.typography.labelLarge)
+                    Text("Текущая частота обновления", style = MaterialTheme.typography.labelLarge)
                     Text(
-                        state.snapshot.activeRefreshRateHz?.let { "%.0f Hz".format(it) } ?: "读取中…",
+                        state.snapshot.activeRefreshRateHz?.let { "%.0f Hz".format(it) } ?: "Чтение…",
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold,
                     )
@@ -360,9 +360,9 @@ private fun ModeSelector(selected: RefreshMode, onSelected: (RefreshMode) -> Uni
                 label = {
                     Text(
                         when (mode) {
-                            RefreshMode.STANDARD -> "标准"
-                            RefreshMode.ADAPTIVE -> "自适应"
-                            RefreshMode.MAXIMUM -> "最高"
+                            RefreshMode.STANDARD -> "Стандарт"
+                            RefreshMode.ADAPTIVE -> "Адаптив"
+                            RefreshMode.MAXIMUM -> "Максимум"
                         },
                     )
                 },
@@ -409,9 +409,9 @@ private fun PermissionSummary(state: MainUiState, onRefresh: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Lock, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("权限与能力", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("Права и возможности", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text("$granted/${state.capabilities.size}", style = MaterialTheme.typography.labelLarge)
-                IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, contentDescription = "刷新") }
+                IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, contentDescription = "Обновить") }
             }
             state.capabilities.filter { it.state != CapabilityState.GRANTED }.take(2).forEach {
                 Text("• ${it.explanation}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -427,15 +427,15 @@ private fun RulesPage(state: MainUiState, viewModel: MainViewModel, padding: Pad
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SectionTitle("规则", "所有触发器最终汇入同一个刷新策略引擎") }
+        item { SectionTitle("Правила", "Все триггеры передаются в единый движок политик частоты") }
         item {
             FeatureSwitchRow(
                 icon = Icons.Default.Security,
-                title = "自动化策略",
-                summary = "前台应用、锁屏、相机、投屏、折叠状态统一驱动刷新率",
+                title = "Автоматизация",
+                summary = "Частота зависит от переднего плана, экрана блокировки, камеры, трансляции и режима сгиба",
                 checked = state.automationEnabled,
                 onCheckedChange = viewModel::setAutomationEnabled,
-                onInfo = { viewModel.showDetails("自动化策略", "启动前台服务监听策略流；服务只调用 RefreshRateRepository，不直接写 Settings。") },
+                onInfo = { viewModel.showDetails("Автоматизация", "Запускает foreground-сервис для потока политик; сервис обращается к RefreshRateRepository, а не пишет напрямую в Settings.") },
             )
         }
         item {
@@ -444,12 +444,12 @@ private fun RulesPage(state: MainUiState, viewModel: MainViewModel, padding: Pad
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Apps, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Per-App 刷新率", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        IconButton(onClick = viewModel::addForegroundProfile) { Icon(Icons.Default.Add, contentDescription = "添加当前应用") }
+                        Text("Частота для приложений", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        IconButton(onClick = viewModel::addForegroundProfile) { Icon(Icons.Default.Add, contentDescription = "Добавить текущее приложение") }
                     }
-                    Text("进入目标应用后点 +，保存该应用的 Adaptive/Standard/Maximum 档位与范围。", style = MaterialTheme.typography.bodySmall)
+                    Text("Откройте нужное приложение и нажмите +, чтобы сохранить для него режим и диапазон.", style = MaterialTheme.typography.bodySmall)
                     if (state.profiles.isEmpty()) {
-                        Text("还没有应用规则", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Правил для приложений пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         state.profiles.forEach { profile -> ProfileRow(profile, viewModel::deleteProfile) }
                     }
@@ -457,18 +457,18 @@ private fun RulesPage(state: MainUiState, viewModel: MainViewModel, padding: Pad
             }
         }
         item {
-            RuleInfoCard("息屏与锁屏", "屏幕熄灭或 Keyguard 时回落到标准档，解锁后恢复策略", Icons.Default.Lock) {
-                viewModel.showDetails("息屏与锁屏", "默认开启 pauseWhenScreenOff/pauseOnKeyguard，避免息屏维持高刷新率。")
+            RuleInfoCard("Выключенный экран и блокировка", "При выключении экрана или блокировке включается стандартный режим, после разблокировки восстанавливается политика", Icons.Default.Lock) {
+                viewModel.showDetails("Экран и блокировка", "По умолчанию включены pauseWhenScreenOff/pauseOnKeyguard, чтобы экран не держал высокую частоту.")
             }
         }
         item {
-            RuleInfoCard("相机与投屏", "相机、Cast 活跃时可强制最高刷新率", Icons.Default.PlayArrow) {
-                viewModel.showDetails("相机与投屏", "相机与投屏信号会进入同一策略决策，不在事件监听器内直接改系统设置。")
+            RuleInfoCard("Камера и трансляция", "При работе камеры или Cast может включаться максимальная частота", Icons.Default.PlayArrow) {
+                viewModel.showDetails("Камера и трансляция", "Сигналы камеры и Cast участвуют в общем решении политики, а не меняют настройки напрямую в обработчике событий.")
             }
         }
         item {
-            RuleInfoCard("折叠屏配置", "主屏与外屏配置隔离，设备未暴露外屏时显示不可用", Icons.Default.MoreHoriz) {
-                viewModel.showDetails("折叠屏配置", "外屏键值与折叠状态需要目标机校准；当前 UI 保留入口并显示能力状态。")
+            RuleInfoCard("Складной экран", "Профили основного и внешнего экрана разделены; если внешний экран недоступен, отображается статус", Icons.Default.MoreHoriz) {
+                viewModel.showDetails("Складной экран", "Ключи внешнего экрана и состояние сгиба требуют калибровки на устройстве; интерфейс показывает статус доступности.")
             }
         }
     }
@@ -481,7 +481,7 @@ private fun ProfileRow(profile: AppProfile, onDelete: (AppProfile) -> Unit) {
             Text(profile.appLabel, style = MaterialTheme.typography.bodyLarge)
             Text("${profile.packageName} · ${profile.preferredMode.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick = { onDelete(profile) }) { Icon(Icons.Default.Delete, contentDescription = "删除") }
+        IconButton(onClick = { onDelete(profile) }) { Icon(Icons.Default.Delete, contentDescription = "Удалить") }
     }
 }
 
@@ -492,23 +492,23 @@ private fun ToolsPage(state: MainUiState, viewModel: MainViewModel, padding: Pad
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SectionTitle("工具", "可选工具均显示所需权限与设备支持状态") }
+        item { SectionTitle("Инструменты", "Для каждого инструмента указаны нужные права и поддержка устройством") }
         item {
-            FeatureSwitchRow(Icons.Default.PlayArrow, "刷新率监视器", "常驻通知显示实时 Display.Mode 刷新率", false, { _ -> }, onInfo = viewModel::startMonitor)
+            FeatureSwitchRow(Icons.Default.PlayArrow, "Монитор частоты обновления", "Постоянное уведомление с текущей частотой Display.Mode", false, { _ -> }, onInfo = viewModel::startMonitor)
             Row(Modifier.fillMaxWidth().padding(start = 56.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = viewModel::startMonitor) { Icon(Icons.Default.PlayArrow, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("启动") }
-                TextButton(onClick = viewModel::stopMonitor) { Icon(Icons.Default.Stop, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("停止") }
+                TextButton(onClick = viewModel::startMonitor) { Icon(Icons.Default.PlayArrow, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Запуск") }
+                TextButton(onClick = viewModel::stopMonitor) { Icon(Icons.Default.Stop, contentDescription = null); Spacer(Modifier.width(4.dp)); Text("Стоп") }
             }
         }
-        item { FeatureSwitchRow(Icons.Default.Speed, "状态栏网络速度", "通过 OEM network_speed 设置显示实时网速", state.networkSpeedEnabled, viewModel::setNetworkSpeed, onInfo = { viewModel.showDetails("网络速度", "需要 Settings.System 写入权限；部分三星版本还需要系统 UI 重新加载。") }) }
-        item { FeatureSwitchRow(Icons.Default.BatteryStd, "快速 Doze", "将 device_idle_constants 调整为更快进入空闲", state.quickDozeEnabled, viewModel::setQuickDoze, onInfo = { viewModel.showDetails("快速 Doze", "会写入 Global device_idle_constants；关闭时删除自定义值，系统可能采用默认参数。") }) }
-        item { FeatureSwitchRow(Icons.Default.DarkMode, "系统动画", "关闭三组动画倍率以减少视觉延迟", state.animationsEnabled, viewModel::setAnimations, onInfo = { viewModel.showDetails("系统动画", "修改 window/transition/animator_duration_scale 三个 Global 键。") }) }
-        item { FeatureSwitchRow(Icons.Default.Settings, "强制应用可调整大小", "允许未声明 resizeable 的应用进入多窗口", state.forceResizableEnabled, viewModel::setForceResizable, onInfo = { viewModel.showDetails("强制可调整大小", "使用 Global force_resizable_activities；需 Secure/Global 特权写入。") }) }
-        item { FeatureSwitchRow(Icons.Default.Sensors, "传感器隐私开关", "通过 sensors_off 全局开关快速禁用传感器", state.sensorsOffEnabled, viewModel::setSensorsOff, onInfo = { viewModel.showDetails("传感器隐私", "需要特权写入；不同 One UI 版本可能由系统 UI 覆盖状态。") }) }
-        item { FeatureSwitchRow(Icons.Default.Sync, "自动同步", "切换 ContentResolver 主同步开关", state.syncEnabled, viewModel::setSync, onInfo = { viewModel.showDetails("自动同步", "使用系统 ContentResolver.setMasterSyncAutomatically。") }) }
-        item { ToolInfoRow("AOD / 息屏显示", "按 aod_mode 进入息屏显示设置；当前版本提供开关写入", Icons.Default.DarkMode) { viewModel.setAod(!state.aodEnabled) } }
-        item { ToolInfoRow("电池保护", "三星充电上限属于 OEM 专有能力，未探测到可写后端时保持只读", Icons.Default.BatteryStd) { viewModel.showDetails("电池保护", "当前工程不伪造 BatteryManager 写入；后续可接 Samsung 系统服务或特权伴侣。") } }
-        item { ToolInfoRow("分辨率", "DisplayManager 不允许普通应用直接改变物理分辨率", Icons.Default.Settings) { viewModel.showDetails("分辨率", "需要 OEM/Root 后端；当前入口仅展示能力，不会写入未知键。") } }
+        item { FeatureSwitchRow(Icons.Default.Speed, "Скорость сети в статус-баре", "Показывает скорость сети через OEM-настройку network_speed", state.networkSpeedEnabled, viewModel::setNetworkSpeed, onInfo = { viewModel.showDetails("Скорость сети", "Требуется право записи Settings.System; на некоторых версиях Samsung также нужна перезагрузка System UI.") }) }
+        item { FeatureSwitchRow(Icons.Default.BatteryStd, "Быстрый Doze", "Изменяет device_idle_constants для более быстрого перехода в режим ожидания", state.quickDozeEnabled, viewModel::setQuickDoze, onInfo = { viewModel.showDetails("Быстрый Doze", "Записывает Global device_idle_constants; при отключении удаляет значение, и система использует параметры по умолчанию.") }) }
+        item { FeatureSwitchRow(Icons.Default.DarkMode, "Системные анимации", "Отключает три множителя анимаций для снижения задержек интерфейса", state.animationsEnabled, viewModel::setAnimations, onInfo = { viewModel.showDetails("Системные анимации", "Изменяет три Global-ключа: window/transition/animator_duration_scale.") }) }
+        item { FeatureSwitchRow(Icons.Default.Settings, "Принудительный размер окон", "Разрешает приложениям без resizeable работать в многозадачности", state.forceResizableEnabled, viewModel::setForceResizable, onInfo = { viewModel.showDetails("Принудительный размер", "Использует Global force_resizable_activities; требуется привилегированная запись Secure/Global.") }) }
+        item { FeatureSwitchRow(Icons.Default.Sensors, "Отключение датчиков", "Быстро отключает датчики через глобальный ключ sensors_off", state.sensorsOffEnabled, viewModel::setSensorsOff, onInfo = { viewModel.showDetails("Датчики", "Требуется привилегированная запись; разные версии One UI могут сбрасывать состояние.") }) }
+        item { FeatureSwitchRow(Icons.Default.Sync, "Автосинхронизация", "Переключает главный флаг ContentResolver", state.syncEnabled, viewModel::setSync, onInfo = { viewModel.showDetails("Автосинхронизация", "Использует системный ContentResolver.setMasterSyncAutomatically.") }) }
+        item { ToolInfoRow("AOD / Always On Display", "Управляет параметром aod_mode", Icons.Default.DarkMode) { viewModel.setAod(!state.aodEnabled) } }
+        item { ToolInfoRow("Защита батареи", "Лимит зарядки Samsung зависит от OEM; без доступного бэкенда работает только чтение", Icons.Default.BatteryStd) { viewModel.showDetails("Защита батареи", "Приложение не подменяет запись BatteryManager; в будущем возможна интеграция с сервисами Samsung.") } }
+        item { ToolInfoRow("Разрешение экрана", "DisplayManager не позволяет обычным приложениям менять физическое разрешение", Icons.Default.Settings) { viewModel.showDetails("Разрешение", "Требуется OEM/Root-бэкенд; сейчас раздел только показывает доступность.") } }
     }
 }
 
@@ -519,15 +519,15 @@ private fun MorePage(state: MainUiState, viewModel: MainViewModel, padding: Padd
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SectionTitle("更多", "权限、集成、诊断与恢复") }
+        item { SectionTitle("Ещё", "Права, интеграции, диагностика и восстановление") }
         item {
             ElevatedCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Security, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("权限清单", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        TextButton(onClick = viewModel::refreshCapabilities) { Text("刷新") }
+                        Text("Список разрешений", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        TextButton(onClick = viewModel::refreshCapabilities) { Text("Обновить") }
                     }
                     state.capabilities.forEach { capability ->
                         CapabilityRow(capability) {
@@ -537,19 +537,19 @@ private fun MorePage(state: MainUiState, viewModel: MainViewModel, padding: Padd
                 }
             }
         }
-        item { ToolInfoRow("Tasker / Locale", "提供动作与条件的集成占位；建议使用 app shortcuts 或广播契约", Icons.Default.ArrowForward) { viewModel.showDetails("Tasker / Locale", "后续将加入显式广播：SET_MODE、SET_RANGE、GET_STATUS，并以签名权限保护写入动作。") } }
-        item { ToolInfoRow("快捷方式与 QS Tile", "刷新率模式磁贴已注册；可从 More 中将其加入系统面板", Icons.Default.Tune) { viewModel.showDetails("QS Tile", "RefreshModeTileService 会读取当前策略并循环切换 Standard/Adaptive/Maximum。") } }
-        item { ToolInfoRow("主题与语言", "Material 3 动态取色；跟随系统深色模式与语言", Icons.Default.Language) { viewModel.showDetails("主题与语言", "当前使用系统动态颜色与系统 locale；自定义偏好存储接口已预留。") } }
-        item { ToolInfoRow("诊断日志", "最近 ${state.journal.size} 次事务；包含失败原因与回滚记录", Icons.Default.Info) { viewModel.showDetails("诊断日志", state.journal.take(10).joinToString("\n") { record -> "${if (record.committed) "✓" else "!"} ${record.operation}${record.error?.let { ": $it" } ?: ""}" }.ifBlank { "还没有事务记录" }) } }
+        item { ToolInfoRow("Tasker / Locale", "Заглушка для действий и условий; рекомендуется использовать app shortcuts или broadcast", Icons.Default.ArrowForward) { viewModel.showDetails("Tasker / Locale", "В будущем будут добавлены broadcast-команды: SET_MODE, SET_RANGE, GET_STATUS с защитой прав.") } }
+        item { ToolInfoRow("Ярлыки и плитка QS", "Плитка режима частоты зарегистрирована; её можно добавить в панель быстрых настроек", Icons.Default.Tune) { viewModel.showDetails("QS Tile", "RefreshModeTileService считывает текущую политику и переключает режимы Standard/Adaptive/Maximum.") } }
+        item { ToolInfoRow("Тема и язык", "Динамические цвета Material 3; тёмная тема и язык следуют за системой", Icons.Default.Language) { viewModel.showDetails("Тема и язык", "Сейчас используются системные динамические цвета и locale.") } }
+        item { ToolInfoRow("Журнал диагностики", "Последние транзакции (${state.journal.size}); включают ошибки и откаты", Icons.Default.Info) { viewModel.showDetails("Журнал диагностики", state.journal.take(10).joinToString("\n") { record -> "${if (record.committed) "✓" else "!"} ${record.operation}${record.error?.let { ": $it" } ?: ""}" }.ifBlank { "Записей транзакций пока нет" }) } }
         item {
             ToolInfoRow(
-                "紧急一键还原所有更改",
-                "停止自动化/监视器，并恢复 ${state.managedSnapshotCount} 项已记录系统设置",
+                "Экстренно сбросить все изменения",
+                "Остановить автоматизацию/монитор и восстановить ${state.managedSnapshotCount} записанных настроек",
                 Icons.Default.Restore,
             ) { viewModel.requestEmergencyReset() }
         }
         item {
-            Text("Samsung Hz Ops · 原生实现 0.1.0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Samsung Hz Ops · Native 0.1.0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -579,7 +579,7 @@ private fun FeatureSwitchRow(
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onInfo) { Icon(Icons.Default.Info, contentDescription = "详情") }
+            IconButton(onClick = onInfo) { Icon(Icons.Default.Info, contentDescription = "Подробнее") }
             Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
     }
@@ -642,7 +642,7 @@ private fun handleCapabilityAction(
             context = context,
             intent = viewModel.openWriteSettingsIntent(),
             viewModel = viewModel,
-            fallbackTitle = "修改系统设置",
+            fallbackTitle = "Изменение системных настроек",
             fallbackBody = capability.explanation,
         )
 
@@ -654,16 +654,16 @@ private fun handleCapabilityAction(
                 val shizukuIntent = viewModel.openShizukuIntent()
                 if (shizukuIntent == null) {
                     viewModel.showDetails(
-                        "需要 Shizuku",
-                        "请先安装 Shizuku 并启动服务，然后回到 Samsung Hz Ops 点击“授权”。",
+                        "Требуется Shizuku",
+                        "Установите и запустите Shizuku, затем вернитесь в Samsung Hz Ops и нажмите «Разрешить».",
                     )
                 } else {
                     startSettingsActivity(
                         context = context,
                         intent = shizukuIntent,
                         viewModel = viewModel,
-                        fallbackTitle = "打开 Shizuku",
-                        fallbackBody = "无法打开 Shizuku；请从桌面手动启动 Shizuku 并启动服务。",
+                        fallbackTitle = "Открыть Shizuku",
+                        fallbackBody = "Не удалось открыть Shizuku; запустите Shizuku вручную и включите сервис.",
                     )
                 }
             } else {
@@ -675,7 +675,7 @@ private fun handleCapabilityAction(
             context = context,
             intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
             viewModel = viewModel,
-            fallbackTitle = "辅助功能",
+            fallbackTitle = "Специальные возможности",
             fallbackBody = capability.explanation,
         )
 
@@ -686,7 +686,7 @@ private fun handleCapabilityAction(
                 Uri.parse("package:${context.packageName}"),
             ),
             viewModel = viewModel,
-            fallbackTitle = "悬浮窗权限",
+            fallbackTitle = "Поверх других окон",
             fallbackBody = capability.explanation,
         )
 
@@ -694,7 +694,7 @@ private fun handleCapabilityAction(
             context = context,
             intent = notificationSettingsIntent(context),
             viewModel = viewModel,
-            fallbackTitle = "通知权限",
+            fallbackTitle = "Уведомления",
             fallbackBody = capability.explanation,
         )
 
@@ -702,7 +702,7 @@ private fun handleCapabilityAction(
             context = context,
             intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
             viewModel = viewModel,
-            fallbackTitle = "电池优化",
+            fallbackTitle = "Оптимизация батареи",
             fallbackBody = capability.explanation,
         )
 
